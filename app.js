@@ -1,7 +1,7 @@
 "use strict";
 /* UlyraBlox — cari ID musik Roblox dari Creator Store.
    Search/preview lewat /api/* (proxy Vercel, API Roblox tidak ada CORS).
-   Favorit di localStorage. Like + Top 100 lewat /api/like & /api/top. */
+   Favorit di localStorage. Preview distream lewat /api/preview. */
 
 const LANGS = [
   { code: "en", label: "English", short: "EN" },
@@ -17,84 +17,76 @@ const LANGS = [
 const T = {
   en: { tagline:"Roblox music IDs, fast.", searchPh:"Search songs, artists, themes…", search:"Search",
     howto:"<b>How to use:</b> copy <b>rbxassetid://ID</b>, then paste it into the <b>SoundId</b> property in Roblox Studio. Some audio is locked by Roblox for logged-out users, so its preview can't play here — but the ID still works in your Studio.",
-    browse:"Browse", top:"Top 100", favorites:"Favorites", recommended:"Recommended", searching:"Searching the Creator Store…",
+    browse:"Browse", favorites:"Favorites", recommended:"Recommended", searching:"Searching the Creator Store…",
     found:(n)=>`${n} songs found in the Creator Store`, loadMore:"Load more", play:"Play", pause:"Pause",
     copyId:"Copy ID", openRoblox:"Open in Roblox", copied:(v)=>`Copied: ${v}`, copyFailed:"Copy failed, long-press to copy manually",
     noResults:"No songs found. Try another keyword.", noFavorites:"No favorites yet. Tap the heart on a song to save it here.",
-    noLikes:"No liked songs yet. Like a song and it will show up here.", topTitle:"Top 100", topSub:"Most liked songs on UlyraBlox",
     favTitle:"Favorites", locked:"Preview locked by Roblox for logged-out users. The ID still works in Studio.",
-    listenRoblox:"Listen on Roblox", previewError:"Preview failed to load. Try again.", dbOff:"Likes database is not connected yet, so Top 100 is empty for now.",
-    shuffleOn:"Shuffle on", shuffleOff:"Shuffle off", resultsFor:(q)=>`Results for “${q}”` },
+    listenRoblox:"Listen on Roblox", previewError:"Preview failed to load. Try again.",
+    newFolder:"＋ New folder", folders:"Folders", addToFolder:"Add to folder", folderNamePh:"Folder name…", create:"Create", rename:"Rename", deleteFolder:"Delete", removeFromFolder:"Remove", back:"← Back", emptyFolder:"This folder is empty. Add songs with the folder button on a song.", unfiled:"Favorites without a folder", songsCount:(n)=>`${n} songs`, folderCreated:"Folder created", addedToFolder:"Added to folder", confirmDeleteFolder:"Delete this folder? Songs stay in Favorites.", shuffleOn:"Shuffle on", shuffleOff:"Shuffle off", resultsFor:(q)=>`Results for “${q}”` },
   id: { tagline:"ID musik Roblox, cepat.", searchPh:"Cari lagu, artis, tema…", search:"Cari",
     howto:"<b>Cara pakai:</b> salin <b>rbxassetid://ID</b>, lalu tempel ke properti <b>SoundId</b> di Roblox Studio. Sebagian audio dikunci Roblox untuk yang belum login, jadi preview-nya tidak bisa diputar di sini — tapi ID-nya tetap jalan di Studio kamu.",
-    browse:"Jelajahi", top:"Top 100", favorites:"Favorit", recommended:"Rekomendasi", searching:"Mencari di Creator Store…",
+    browse:"Jelajahi", favorites:"Favorit", recommended:"Rekomendasi", searching:"Mencari di Creator Store…",
     found:(n)=>`${n} lagu ketemu di Creator Store`, loadMore:"Muat lagi", play:"Putar", pause:"Jeda",
     copyId:"Salin ID", openRoblox:"Buka di Roblox", copied:(v)=>`Tersalin: ${v}`, copyFailed:"Gagal menyalin, tekan lama untuk salin manual",
     noResults:"Tidak ada lagu ketemu. Coba kata kunci lain.", noFavorites:"Belum ada favorit. Ketuk hati di lagu untuk menyimpannya di sini.",
-    noLikes:"Belum ada lagu yang di-like. Like lagu dan lagu itu muncul di sini.", topTitle:"Top 100", topSub:"Lagu paling banyak di-like di UlyraBlox",
     favTitle:"Favorit", locked:"Preview dikunci Roblox untuk yang belum login. ID-nya tetap jalan di Studio.",
-    listenRoblox:"Dengarkan di Roblox", previewError:"Preview gagal dimuat. Coba lagi.", dbOff:"Database like belum tersambung, jadi Top 100 masih kosong.",
-    shuffleOn:"Acak nyala", shuffleOff:"Acak mati", resultsFor:(q)=>`Hasil untuk “${q}”` },
+    listenRoblox:"Dengarkan di Roblox", previewError:"Preview gagal dimuat. Coba lagi.",
+    newFolder:"＋ Folder baru", folders:"Folder", addToFolder:"Tambah ke folder", folderNamePh:"Nama folder…", create:"Buat", rename:"Ganti nama", deleteFolder:"Hapus", removeFromFolder:"Keluarkan", back:"← Kembali", emptyFolder:"Folder ini kosong. Tambah lagu pakai tombol folder di lagu.", unfiled:"Favorit tanpa folder", songsCount:(n)=>`${n} lagu`, folderCreated:"Folder dibuat", addedToFolder:"Ditambahkan ke folder", confirmDeleteFolder:"Hapus folder ini? Lagunya tetap ada di Favorit.", shuffleOn:"Acak nyala", shuffleOff:"Acak mati", resultsFor:(q)=>`Hasil untuk “${q}”` },
   es: { tagline:"IDs de música de Roblox, rápido.", searchPh:"Busca canciones, artistas, temas…", search:"Buscar",
     howto:"<b>Cómo usar:</b> copia <b>rbxassetid://ID</b> y pégalo en la propiedad <b>SoundId</b> en Roblox Studio. Parte del audio está bloqueado por Roblox sin iniciar sesión, así que su vista previa no suena aquí, pero el ID funciona en tu Studio.",
-    browse:"Explorar", top:"Top 100", favorites:"Favoritos", recommended:"Recomendado", searching:"Buscando en Creator Store…",
+    browse:"Explorar", favorites:"Favoritos", recommended:"Recomendado", searching:"Buscando en Creator Store…",
     found:(n)=>`${n} canciones en Creator Store`, loadMore:"Cargar más", play:"Reproducir", pause:"Pausar",
     copyId:"Copiar ID", openRoblox:"Abrir en Roblox", copied:(v)=>`Copiado: ${v}`, copyFailed:"No se pudo copiar",
     noResults:"Sin resultados. Prueba otra palabra.", noFavorites:"Aún no hay favoritos. Toca el corazón de una canción.",
-    noLikes:"Aún no hay canciones con me gusta.", topTitle:"Top 100", topSub:"Canciones con más me gusta en UlyraBlox",
     favTitle:"Favoritos", locked:"Vista previa bloqueada por Roblox sin iniciar sesión. El ID funciona en Studio.",
-    listenRoblox:"Escuchar en Roblox", previewError:"La vista previa falló. Inténtalo de nuevo.", dbOff:"La base de datos de me gusta aún no está conectada.",
-    shuffleOn:"Aleatorio activado", shuffleOff:"Aleatorio desactivado", resultsFor:(q)=>`Resultados para “${q}”` },
+    listenRoblox:"Escuchar en Roblox", previewError:"La vista previa falló. Inténtalo de nuevo.",
+    newFolder:"＋ Nueva carpeta", folders:"Carpetas", addToFolder:"Añadir a carpeta", folderNamePh:"Nombre de carpeta…", create:"Crear", rename:"Renombrar", deleteFolder:"Eliminar", removeFromFolder:"Quitar", back:"← Volver", emptyFolder:"Esta carpeta está vacía.", unfiled:"Favoritos sin carpeta", songsCount:(n)=>`${n} canciones`, folderCreated:"Carpeta creada", addedToFolder:"Añadido a la carpeta", confirmDeleteFolder:"¿Eliminar esta carpeta?", shuffleOn:"Aleatorio activado", shuffleOff:"Aleatorio desactivado", resultsFor:(q)=>`Resultados para “${q}”` },
   pt: { tagline:"IDs de música do Roblox, rápido.", searchPh:"Buscar músicas, artistas, temas…", search:"Buscar",
     howto:"<b>Como usar:</b> copie <b>rbxassetid://ID</b> e cole na propriedade <b>SoundId</b> no Roblox Studio. Parte do áudio é bloqueada pelo Roblox sem login, então a prévia não toca aqui, mas o ID funciona no seu Studio.",
-    browse:"Explorar", top:"Top 100", favorites:"Favoritos", recommended:"Recomendado", searching:"Buscando na Creator Store…",
+    browse:"Explorar", favorites:"Favoritos", recommended:"Recomendado", searching:"Buscando na Creator Store…",
     found:(n)=>`${n} músicas na Creator Store`, loadMore:"Carregar mais", play:"Tocar", pause:"Pausar",
     copyId:"Copiar ID", openRoblox:"Abrir no Roblox", copied:(v)=>`Copiado: ${v}`, copyFailed:"Falha ao copiar",
     noResults:"Nenhuma música encontrada. Tente outra palavra.", noFavorites:"Sem favoritos ainda. Toque no coração de uma música.",
-    noLikes:"Nenhuma música curtida ainda.", topTitle:"Top 100", topSub:"Músicas mais curtidas no UlyraBlox",
     favTitle:"Favoritos", locked:"Prévia bloqueada pelo Roblox sem login. O ID funciona no Studio.",
-    listenRoblox:"Ouvir no Roblox", previewError:"A prévia falhou. Tente de novo.", dbOff:"O banco de curtidas ainda não está conectado.",
-    shuffleOn:"Aleatório ligado", shuffleOff:"Aleatório desligado", resultsFor:(q)=>`Resultados para “${q}”` },
+    listenRoblox:"Ouvir no Roblox", previewError:"A prévia falhou. Tente de novo.",
+    newFolder:"＋ Nova pasta", folders:"Pastas", addToFolder:"Adicionar à pasta", folderNamePh:"Nome da pasta…", create:"Criar", rename:"Renomear", deleteFolder:"Excluir", removeFromFolder:"Remover", back:"← Voltar", emptyFolder:"Esta pasta está vazia.", unfiled:"Favoritos sem pasta", songsCount:(n)=>`${n} músicas`, folderCreated:"Pasta criada", addedToFolder:"Adicionado à pasta", confirmDeleteFolder:"Excluir esta pasta?", shuffleOn:"Aleatório ligado", shuffleOff:"Aleatório desligado", resultsFor:(q)=>`Resultados para “${q}”` },
   ja: { tagline:"Robloxの音楽IDをすばやく。", searchPh:"曲・アーティスト・テーマを検索…", search:"検索",
     howto:"<b>使い方：</b><b>rbxassetid://ID</b>をコピーして、Roblox Studioの<b>SoundId</b>プロパティに貼り付けてください。一部の音声は未ログインだとRobloxにロックされ、ここでは再生できませんが、IDはStudioで使えます。",
-    browse:"探す", top:"Top 100", favorites:"お気に入り", recommended:"おすすめ", searching:"Creator Storeを検索中…",
+    browse:"探す", favorites:"お気に入り", recommended:"おすすめ", searching:"Creator Storeを検索中…",
     found:(n)=>`Creator Storeで${n}曲見つかりました`, loadMore:"もっと読み込む", play:"再生", pause:"一時停止",
     copyId:"IDをコピー", openRoblox:"Robloxで開く", copied:(v)=>`コピーしました: ${v}`, copyFailed:"コピーに失敗しました",
     noResults:"曲が見つかりません。別のキーワードを試してください。", noFavorites:"お気に入りはまだありません。曲のハートをタップしてください。",
-    noLikes:"いいねされた曲はまだありません。", topTitle:"Top 100", topSub:"UlyraBloxで最もいいねされた曲",
     favTitle:"お気に入り", locked:"未ログインのためプレビューはRobloxにロックされています。IDはStudioで使えます。",
-    listenRoblox:"Robloxで聴く", previewError:"プレビューに失敗しました。もう一度お試しください。", dbOff:"いいねのデータベースはまだ接続されていません。",
-    shuffleOn:"シャッフルオン", shuffleOff:"シャッフルオフ", resultsFor:(q)=>`「${q}」の結果` },
+    listenRoblox:"Robloxで聴く", previewError:"プレビューに失敗しました。もう一度お試しください。",
+    newFolder:"＋ 新しいフォルダ", folders:"フォルダ", addToFolder:"フォルダに追加", folderNamePh:"フォルダ名…", create:"作成", rename:"名前変更", deleteFolder:"削除", removeFromFolder:"外す", back:"← 戻る", emptyFolder:"このフォルダは空です。", unfiled:"フォルダなしのお気に入り", songsCount:(n)=>`${n}曲`, folderCreated:"フォルダを作成しました", addedToFolder:"フォルダに追加しました", confirmDeleteFolder:"このフォルダを削除しますか？", shuffleOn:"シャッフルオン", shuffleOff:"シャッフルオフ", resultsFor:(q)=>`「${q}」の結果` },
   ko: { tagline:"Roblox 음악 ID를 빠르게.", searchPh:"노래, 아티스트, 테마 검색…", search:"검색",
     howto:"<b>사용법:</b> <b>rbxassetid://ID</b>를 복사해 Roblox Studio의 <b>SoundId</b> 속성에 붙여넣으세요. 일부 오디오는 로그인하지 않으면 Roblox가 잠가서 여기서 재생할 수 없지만, ID는 Studio에서 작동합니다.",
-    browse:"둘러보기", top:"Top 100", favorites:"즐겨찾기", recommended:"추천", searching:"Creator Store 검색 중…",
+    browse:"둘러보기", favorites:"즐겨찾기", recommended:"추천", searching:"Creator Store 검색 중…",
     found:(n)=>`Creator Store에서 ${n}곡 찾음`, loadMore:"더 불러오기", play:"재생", pause:"일시정지",
     copyId:"ID 복사", openRoblox:"Roblox에서 열기", copied:(v)=>`복사됨: ${v}`, copyFailed:"복사 실패",
     noResults:"노래를 찾지 못했습니다. 다른 키워드를 시도하세요.", noFavorites:"아직 즐겨찾기가 없습니다. 노래의 하트를 눌러보세요.",
-    noLikes:"아직 좋아요한 노래가 없습니다.", topTitle:"Top 100", topSub:"UlyraBlox에서 좋아요가 가장 많은 노래",
     favTitle:"즐겨찾기", locked:"로그인하지 않아 미리듣기가 Roblox에 잠겨 있습니다. ID는 Studio에서 작동합니다.",
-    listenRoblox:"Roblox에서 듣기", previewError:"미리듣기에 실패했습니다. 다시 시도하세요.", dbOff:"좋아요 데이터베이스가 아직 연결되지 않았습니다.",
-    shuffleOn:"셔플 켜짐", shuffleOff:"셔플 꺼짐", resultsFor:(q)=>`“${q}” 결과` },
+    listenRoblox:"Roblox에서 듣기", previewError:"미리듣기에 실패했습니다. 다시 시도하세요.",
+    newFolder:"＋ 새 폴더", folders:"폴더", addToFolder:"폴더에 추가", folderNamePh:"폴더 이름…", create:"만들기", rename:"이름 변경", deleteFolder:"삭제", removeFromFolder:"빼기", back:"← 뒤로", emptyFolder:"이 폴더는 비어 있습니다.", unfiled:"폴더 없는 즐겨찾기", songsCount:(n)=>`${n}곡`, folderCreated:"폴더를 만들었습니다", addedToFolder:"폴더에 추가했습니다", confirmDeleteFolder:"이 폴더를 삭제할까요?", shuffleOn:"셔플 켜짐", shuffleOff:"셔플 꺼짐", resultsFor:(q)=>`“${q}” 결과` },
   zh: { tagline:"快速查找 Roblox 音乐 ID。", searchPh:"搜索歌曲、艺人、主题…", search:"搜索",
     howto:"<b>用法：</b>复制 <b>rbxassetid://ID</b>，粘贴到 Roblox Studio 的 <b>SoundId</b> 属性。部分音频在未登录时被 Roblox 锁定，这里无法预览，但 ID 在 Studio 里可用。",
-    browse:"浏览", top:"Top 100", favorites:"收藏", recommended:"推荐", searching:"正在搜索 Creator Store…",
+    browse:"浏览", favorites:"收藏", recommended:"推荐", searching:"正在搜索 Creator Store…",
     found:(n)=>`在 Creator Store 找到 ${n} 首歌`, loadMore:"加载更多", play:"播放", pause:"暂停",
     copyId:"复制 ID", openRoblox:"在 Roblox 打开", copied:(v)=>`已复制: ${v}`, copyFailed:"复制失败",
     noResults:"没有找到歌曲，换个关键词试试。", noFavorites:"还没有收藏，点歌曲上的爱心保存。",
-    noLikes:"还没有被点赞的歌曲。", topTitle:"Top 100", topSub:"UlyraBlox 点赞最多的歌曲",
     favTitle:"收藏", locked:"未登录时预览被 Roblox 锁定，ID 在 Studio 里可用。",
-    listenRoblox:"在 Roblox 收听", previewError:"预览加载失败，请重试。", dbOff:"点赞数据库尚未连接。",
-    shuffleOn:"随机播放开", shuffleOff:"随机播放关", resultsFor:(q)=>`“${q}”的结果` },
+    listenRoblox:"在 Roblox 收听", previewError:"预览加载失败，请重试。",
+    newFolder:"＋ 新建文件夹", folders:"文件夹", addToFolder:"添加到文件夹", folderNamePh:"文件夹名称…", create:"创建", rename:"重命名", deleteFolder:"删除", removeFromFolder:"移出", back:"← 返回", emptyFolder:"这个文件夹是空的。", unfiled:"未分类的收藏", songsCount:(n)=>`${n} 首歌`, folderCreated:"文件夹已创建", addedToFolder:"已添加到文件夹", confirmDeleteFolder:"删除这个文件夹吗？", shuffleOn:"随机播放开", shuffleOff:"随机播放关", resultsFor:(q)=>`“${q}”的结果` },
   ar: { tagline:"معرّفات موسيقى Roblox بسرعة.", searchPh:"ابحث عن أغانٍ وفنانين ومواضيع…", search:"بحث",
     howto:"<b>طريقة الاستخدام:</b> انسخ <b>rbxassetid://ID</b> والصقه في خاصية <b>SoundId</b> في Roblox Studio. بعض الصوتيات مقفلة من Roblox دون تسجيل دخول، فلا تعمل المعاينة هنا، لكن المعرّف يعمل في Studio.",
-    browse:"تصفح", top:"Top 100", favorites:"المفضلة", recommended:"موصى به", searching:"جارٍ البحث في Creator Store…",
+    browse:"تصفح", favorites:"المفضلة", recommended:"موصى به", searching:"جارٍ البحث في Creator Store…",
     found:(n)=>`تم العثور على ${n} أغنية في Creator Store`, loadMore:"تحميل المزيد", play:"تشغيل", pause:"إيقاف مؤقت",
     copyId:"نسخ المعرّف", openRoblox:"فتح في Roblox", copied:(v)=>`تم النسخ: ${v}`, copyFailed:"فشل النسخ",
     noResults:"لم يتم العثور على أغانٍ. جرّب كلمة أخرى.", noFavorites:"لا مفضلة بعد. اضغط قلب أغنية لحفظها هنا.",
-    noLikes:"لا أغانٍ معجب بها بعد.", topTitle:"Top 100", topSub:"الأغاني الأكثر إعجابًا في UlyraBlox",
     favTitle:"المفضلة", locked:"المعاينة مقفلة من Roblox دون تسجيل دخول. المعرّف يعمل في Studio.",
-    listenRoblox:"استمع في Roblox", previewError:"فشلت المعاينة. حاول مرة أخرى.", dbOff:"قاعدة بيانات الإعجاب غير متصلة بعد.",
-    shuffleOn:"الخلط يعمل", shuffleOff:"الخلط متوقف", resultsFor:(q)=>`نتائج “${q}”` },
+    listenRoblox:"استمع في Roblox", previewError:"فشلت المعاينة. حاول مرة أخرى.",
+    newFolder:"＋ مجلد جديد", folders:"المجلدات", addToFolder:"أضف إلى مجلد", folderNamePh:"اسم المجلد…", create:"إنشاء", rename:"إعادة تسمية", deleteFolder:"حذف", removeFromFolder:"إزالة", back:"← رجوع", emptyFolder:"هذا المجلد فارغ.", unfiled:"مفضلة بدون مجلد", songsCount:(n)=>`${n} أغنية`, folderCreated:"تم إنشاء المجلد", addedToFolder:"أُضيف إلى المجلد", confirmDeleteFolder:"حذف هذا المجلد؟", shuffleOn:"الخلط يعمل", shuffleOff:"الخلط متوقف", resultsFor:(q)=>`نتائج “${q}”` },
 };
 
 const THEMES = [
@@ -121,20 +113,12 @@ const state = {
   shuffle: false,
   minimized: false,
   lockedIds: new Set(),
-  likeCounts: {},
-  likedByMe: {},
+  folderId: null,
+  modalSong: null,
 };
 if (!T[state.lang]) state.lang = "en";
 const t = () => T[state.lang];
 
-function browserKey() {
-  let k = localStorage.getItem("ulyra_key");
-  if (!k) {
-    k = "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    localStorage.setItem("ulyra_key", k);
-  }
-  return k;
-}
 function favorites() {
   try { return JSON.parse(localStorage.getItem("ulyra_favs") || "[]"); } catch (_) { return []; }
 }
@@ -184,7 +168,6 @@ function applyLang() {
   $("searchBtn").textContent = t().search;
   $("howto").innerHTML = t().howto;
   $("tabBrowse").textContent = t().browse;
-  $("tabTop").textContent = t().top;
   $("tabFavorites").textContent = t().favorites;
   $("loadMoreBtn").textContent = t().loadMore;
   const cur = LANGS.find((l) => l.code === state.lang);
@@ -243,18 +226,6 @@ async function fetchSongs(keyword, cursor) {
   return data;
 }
 
-async function refreshLikes(ids) {
-  if (!ids.length) return;
-  try {
-    const res = await fetch(`/api/like?ids=${ids.join(",")}&key=${encodeURIComponent(browserKey())}`);
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) {
-      Object.assign(state.likeCounts, data.counts || {});
-      Object.assign(state.likedByMe, data.liked || {});
-    }
-  } catch (_) { /* database belum tersambung: angka like tetap 0 */ }
-}
-
 async function loadSongs(reset) {
   if (state.loading) return;
   state.loading = true;
@@ -272,7 +243,6 @@ async function loadSongs(reset) {
     for (const s of data.songs || []) if (!seen.has(s.id)) state.songs.push(s);
     state.cursor = data.nextPageCursor || null;
     state.totalResults = data.totalResults || state.songs.length;
-    await refreshLikes(state.songs.map((s) => s.id));
   } catch (e) {
     if (reset) state.songs = [];
     toast(t().previewError);
@@ -282,12 +252,10 @@ async function loadSongs(reset) {
 }
 
 function setListHead() {
-  if (state.tab === "top") {
-    $("listTitle").textContent = t().topTitle;
-    $("listSub").textContent = t().topSub;
-  } else if (state.tab === "favorites") {
-    $("listTitle").textContent = t().favTitle;
-    $("listSub").textContent = "";
+  if (state.tab === "favorites") {
+    const folder = currentFolder();
+    $("listTitle").textContent = folder ? "📁 " + folder.name : t().favTitle;
+    $("listSub").textContent = folder ? t().songsCount(folder.songs.length) : t().unfiled;
   } else if (state.loading && !state.songs.length) {
     $("listTitle").textContent = state.keyword ? t().resultsFor(state.keyword) : t().recommended;
     $("listSub").textContent = t().searching;
@@ -298,7 +266,11 @@ function setListHead() {
 }
 
 function visibleSongs() {
-  if (state.tab === "favorites") return favorites();
+  if (state.tab === "favorites") {
+    const folder = currentFolder();
+    if (folder) return folder.songs;
+    return favorites().filter((s) => !inAnyFolder(s.id));
+  }
   return state.songs;
 }
 
@@ -309,8 +281,6 @@ function songRow(song, rank) {
   const cover = song.cover
     ? `<img class="cover" src="${esc(song.cover)}" alt="" loading="lazy">`
     : `<div class="cover-fallback">${initials}</div>`;
-  const likeCount = song.likes != null ? song.likes : (state.likeCounts[song.id] || 0);
-  const liked = song.likedByMe != null ? song.likedByMe : !!state.likedByMe[song.id];
   const locked = state.lockedIds.has(song.id);
   return `<article class="song ${isCurrent ? "playing" : ""}" data-id="${song.id}">
     <div class="cover-wrap">
@@ -320,20 +290,24 @@ function songRow(song, rank) {
     <div class="song-body">
       <div class="song-top">
         <div class="song-title">${rank ? `<span class="rank">#${rank}</span> ` : ""}${esc(song.title)}</div>
-        <button class="fav-btn ${isFav(song.id) ? "active" : ""}" data-act="fav" aria-label="Favorite">${isFav(song.id) ? "♥" : "♡"}</button>
+        <span class="song-top-btns">
+          <button class="fav-btn" data-act="folder" aria-label="${esc(t().addToFolder)}">📁</button>
+          <button class="fav-btn ${isFav(song.id) ? "active" : ""}" data-act="fav" aria-label="Favorite">${isFav(song.id) ? "♥" : "♡"}</button>
+        </span>
       </div>
-      <div class="song-artist">${esc(song.artist)}${song.album ? " · " + esc(song.album) : ""}</div>
-      <div class="song-meta">
-        <span>🆔 ${song.id}</span>
-        ${song.duration ? `<span>⏱ ${fmtDur(song.duration)}</span>` : ""}
-        ${song.genre ? `<span>${esc(song.genre)}</span>` : ""}
-        ${song.upVotePercent != null ? `<span>👍 ${song.upVotePercent}%</span>` : ""}
+      <div class="song-artist">${esc(song.artist)}${song.genre ? " · " + esc(song.genre) : song.album ? " · " + esc(song.album) : ""}</div>
+      <div class="song-actions">
+        <span class="action id-chip">${song.id}</span>
+        ${song.upVotePercent != null ? `<span class="action vote-chip">👍 ${song.upVotePercent}%</span>` : ""}
       </div>
       <div class="song-actions">
-        <button class="action like-btn ${liked ? "active" : ""}" data-act="like">${liked ? "♥" : "♡"} ${likeCount}</button>
-        <button class="action" data-act="copy">${esc(t().copyId)}</button>
-        <button class="action" data-act="copyRbx">rbxassetid://</button>
-        <a class="action" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.roblox.com/library/${song.id}">${esc(t().openRoblox)}</a>
+        <button class="action copy-main" data-act="copy">⧉ ${esc(t().copyId)}</button>
+        <button class="action" data-act="copyRbx">⧉ rbxassetid://</button>
+      </div>
+      <div class="song-actions">
+        <a class="action" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.roblox.com/library/${song.id}">↗ ${esc(t().openRoblox)}</a>
+        ${state.tab === "favorites" && state.folderId ? `<button class="action" data-act="unfolder">${esc(t().removeFromFolder)}</button>` : ""}
+        ${song.duration ? `<span class="song-dur">${fmtDur(song.duration)}</span>` : ""}
       </div>
       ${locked ? `<div class="locked-note">🔒 ${esc(t().locked)}<br><a class="listen-btn" target="_blank" rel="noopener" href="https://www.roblox.com/library/${song.id}">${esc(t().listenRoblox)}</a></div>` : ""}
     </div>
@@ -345,14 +319,21 @@ function renderList() {
   const list = visibleSongs();
   const box = $("songList");
   if (state.loading && state.tab === "browse" && !list.length) return; // skeleton tetap
-  box.innerHTML = list.map((s, i) => songRow(s, state.tab === "top" ? i + 1 : 0)).join("");
+  let headHtml = "";
+  if (state.tab === "favorites") {
+    headHtml = state.folderId
+      ? `<button class="action" id="folderBack">${esc(t().back)}</button>`
+      : foldersHtml();
+  }
+  box.innerHTML = headHtml + list.map((s, i) => songRow(s, i + 1)).join("");
+  bindFolders(box);
+  const back = box.querySelector("#folderBack");
+  if (back) back.onclick = () => { state.folderId = null; renderList(); };
   const empty = $("emptyState");
   if (!list.length) {
     empty.hidden = false;
     empty.textContent =
-      state.tab === "favorites" ? t().noFavorites :
-      state.tab === "top" ? (state.dbOff ? t().dbOff : t().noLikes) :
-      t().noResults;
+      state.tab === "favorites" ? (state.folderId ? t().emptyFolder : t().noFavorites) : t().noResults;
   } else empty.hidden = true;
   $("loadMoreBtn").hidden = !(state.tab === "browse" && state.cursor);
   box.querySelectorAll(".song").forEach((row) => {
@@ -360,9 +341,131 @@ function renderList() {
     const song = list.find((s) => s.id === id);
     row.querySelector('[data-act="play"]').onclick = () => togglePlay(song, list);
     row.querySelector('[data-act="fav"]').onclick = () => toggleFav(song);
-    row.querySelector('[data-act="like"]').onclick = () => toggleLike(song);
+    row.querySelector('[data-act="folder"]').onclick = () => openFolderModal(song);
+    const unf = row.querySelector('[data-act="unfolder"]');
+    if (unf) unf.onclick = () => { removeSongFromFolder(state.folderId, song.id); renderList(); };
     row.querySelector('[data-act="copy"]').onclick = () => copyText(String(song.id));
     row.querySelector('[data-act="copyRbx"]').onclick = () => copyText(`rbxassetid://${song.id}`);
+  });
+}
+
+
+/* ---------- folder favorit (playlist) ---------- */
+function folders() {
+  try { return JSON.parse(localStorage.getItem("ulyra_folders") || "[]"); } catch (_) { return []; }
+}
+function saveFolders(list) { localStorage.setItem("ulyra_folders", JSON.stringify(list)); }
+function songSnapshot(song) {
+  return { id: song.id, title: song.title, artist: song.artist, album: song.album || "",
+    genre: song.genre || "", duration: song.duration || 0, cover: song.cover || null,
+    upVotePercent: song.upVotePercent != null ? song.upVotePercent : null };
+}
+function currentFolder() { return folders().find((f) => f.id === state.folderId) || null; }
+function inAnyFolder(id) { return folders().some((f) => f.songs.some((s) => s.id === id)); }
+function createFolder(name) {
+  name = String(name || "").trim().slice(0, 40);
+  if (!name) return null;
+  const list = folders();
+  const folder = { id: "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, songs: [] };
+  list.push(folder);
+  saveFolders(list);
+  return folder;
+}
+function addSongToFolder(folderId, song) {
+  const list = folders();
+  const folder = list.find((f) => f.id === folderId);
+  if (!folder) return false;
+  if (!folder.songs.some((s) => s.id === song.id)) folder.songs.push(songSnapshot(song));
+  saveFolders(list);
+  if (!isFav(song.id)) { const favs = favorites(); favs.unshift(songSnapshot(song)); saveFavorites(favs); }
+  return true;
+}
+function removeSongFromFolder(folderId, songId) {
+  const list = folders();
+  const folder = list.find((f) => f.id === folderId);
+  if (!folder) return;
+  folder.songs = folder.songs.filter((s) => s.id !== songId);
+  saveFolders(list);
+}
+function renameFolder(folderId, name) {
+  name = String(name || "").trim().slice(0, 40);
+  if (!name) return;
+  const list = folders();
+  const folder = list.find((f) => f.id === folderId);
+  if (folder) { folder.name = name; saveFolders(list); }
+}
+function deleteFolder(folderId) {
+  saveFolders(folders().filter((f) => f.id !== folderId));
+  if (state.folderId === folderId) state.folderId = null;
+}
+
+function openFolderModal(song) {
+  state.modalSong = song;
+  $("folderModalTitle").textContent = t().addToFolder;
+  $("newFolderInput").placeholder = t().folderNamePh;
+  $("newFolderBtn").textContent = t().create;
+  const list = folders();
+  $("folderModalList").innerHTML = list.length
+    ? list.map((f) => `<button class="modal-folder" data-folder="${f.id}">📁 ${esc(f.name)} <span>${esc(t().songsCount(f.songs.length))}</span></button>`).join("")
+    : "";
+  $("folderModalList").querySelectorAll("[data-folder]").forEach((b) => {
+    b.onclick = () => {
+      addSongToFolder(b.dataset.folder, state.modalSong);
+      $("folderModal").hidden = true;
+      toast(t().addedToFolder);
+      renderList();
+    };
+  });
+  $("folderModal").hidden = false;
+}
+$("folderModalClose").onclick = () => { $("folderModal").hidden = true; };
+$("folderModal").addEventListener("click", (e) => {
+  if (e.target === $("folderModal")) $("folderModal").hidden = true;
+});
+$("newFolderBtn").onclick = () => {
+  const folder = createFolder($("newFolderInput").value);
+  if (!folder) return;
+  $("newFolderInput").value = "";
+  if (state.modalSong) {
+    addSongToFolder(folder.id, state.modalSong);
+    $("folderModal").hidden = true;
+    toast(t().addedToFolder);
+  } else {
+    toast(t().folderCreated);
+  }
+  renderList();
+};
+$("newFolderInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("newFolderBtn").onclick(); });
+
+function foldersHtml() {
+  const list = folders();
+  let html = `<div class="folder-head"><span>${esc(t().folders)}</span>
+    <button class="action copy-main" id="newFolderQuick">${esc(t().newFolder)}</button></div>`;
+  html += list.map((f) => `<div class="folder-card" data-folder="${f.id}">
+      <button class="folder-open" data-open="${f.id}">📁 <b>${esc(f.name)}</b>
+        <span>${esc(t().songsCount(f.songs.length))}</span></button>
+      <button class="action" data-rename="${f.id}">${esc(t().rename)}</button>
+      <button class="action" data-delete="${f.id}">${esc(t().deleteFolder)}</button>
+    </div>`).join("");
+  return html;
+}
+function bindFolders(box) {
+  const quick = box.querySelector("#newFolderQuick");
+  if (quick) quick.onclick = () => { state.modalSong = null; openFolderModal(null); };
+  box.querySelectorAll("[data-open]").forEach((b) => {
+    b.onclick = () => { state.folderId = b.dataset.open; renderList(); window.scrollTo(0, 0); };
+  });
+  box.querySelectorAll("[data-rename]").forEach((b) => {
+    b.onclick = () => {
+      const f = folders().find((x) => x.id === b.dataset.rename);
+      const name = prompt(t().rename, f ? f.name : "");
+      if (name) { renameFolder(b.dataset.rename, name); renderList(); }
+    };
+  });
+  box.querySelectorAll("[data-delete]").forEach((b) => {
+    b.onclick = () => {
+      if (confirm(t().confirmDeleteFolder)) { deleteFolder(b.dataset.delete); renderList(); }
+    };
   });
 }
 
@@ -370,52 +473,8 @@ function toggleFav(song) {
   const list = favorites();
   const idx = list.findIndex((s) => s.id === song.id);
   if (idx >= 0) list.splice(idx, 1);
-  else list.unshift({ id: song.id, title: song.title, artist: song.artist, album: song.album || "", genre: song.genre || "", duration: song.duration || 0, cover: song.cover || null, upVotePercent: song.upVotePercent != null ? song.upVotePercent : null });
+  else list.unshift(songSnapshot(song));
   saveFavorites(list);
-  renderList();
-}
-
-async function toggleLike(song) {
-  try {
-    const res = await fetch("/api/like", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: song.id, key: browserKey() }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      toast(data.error === "database_not_configured" ? t().dbOff : t().previewError);
-      return;
-    }
-    state.likeCounts[song.id] = data.count;
-    state.likedByMe[song.id] = data.liked;
-    if (state.tab === "top") loadTop();
-    else renderList();
-  } catch (_) {
-    toast(t().previewError);
-  }
-}
-
-async function loadTop() {
-  state.loading = true;
-  $("songList").innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
-  $("emptyState").hidden = true;
-  $("loadMoreBtn").hidden = true;
-  setListHead();
-  try {
-    const res = await fetch(`/api/top?key=${encodeURIComponent(browserKey())}`);
-    const data = await res.json().catch(() => ({}));
-    state.dbOff = data.error === "database_not_configured";
-    state.songs = data.songs || [];
-    for (const s of state.songs) {
-      state.likeCounts[s.id] = s.likes;
-      state.likedByMe[s.id] = s.likedByMe;
-    }
-  } catch (_) {
-    state.songs = [];
-    state.dbOff = false;
-  }
-  state.loading = false;
   renderList();
 }
 
@@ -427,9 +486,9 @@ function syncTabs() {
 document.querySelectorAll(".tab").forEach((b) => {
   b.onclick = () => {
     state.tab = b.dataset.tab;
+    if (state.tab !== "favorites") state.folderId = null;
     syncTabs();
-    if (state.tab === "top") loadTop();
-    else if (state.tab === "favorites") renderList();
+    if (state.tab === "favorites") renderList();
     else loadSongs(true);
   };
 });
@@ -483,9 +542,9 @@ async function playSong(song) {
       renderList();
       return;
     }
-    if (!data.url) throw new Error(data.error || "no_url");
+    if (!data.ok) throw new Error(data.error || "no_url");
     $("playerLocked").hidden = true;
-    audio.src = data.url;
+    audio.src = `/api/preview?id=${song.id}&stream=1`;
     await audio.play();
   } catch (e) {
     if (token !== playToken) return;
@@ -507,6 +566,8 @@ function showPlayer(song) {
   $("playerLocked").hidden = true;
   $("player").hidden = state.minimized;
   $("miniPlayer").hidden = !state.minimized;
+  document.body.classList.toggle("player-open", !state.minimized);
+  document.body.classList.toggle("mini-open", state.minimized);
   updatePlayerLabels();
 }
 function updatePlayerLabels() {
@@ -520,8 +581,10 @@ function closePlayer() {
   audio.pause();
   audio.removeAttribute("src");
   state.currentId = null;
+  state.minimized = false;
   $("player").hidden = true;
   $("miniPlayer").hidden = true;
+  document.body.classList.remove("player-open", "mini-open");
   renderList();
 }
 function stepSong(dir) {
@@ -561,11 +624,15 @@ $("playerMinBtn").onclick = () => {
   state.minimized = true;
   $("player").hidden = true;
   $("miniPlayer").hidden = false;
+  document.body.classList.remove("player-open");
+  document.body.classList.add("mini-open");
 };
 $("miniExpandBtn").onclick = () => {
   state.minimized = false;
   $("miniPlayer").hidden = true;
   $("player").hidden = false;
+  document.body.classList.remove("mini-open");
+  document.body.classList.add("player-open");
 };
 $("miniPlayer").addEventListener("click", (e) => {
   if (e.target.closest("button")) return;

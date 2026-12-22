@@ -35,7 +35,6 @@
 
   <nav class="tabs">
     <button class="tab active" data-tab="browse" id="tabBrowse"></button>
-    <button class="tab" data-tab="top" id="tabTop"></button>
     <button class="tab" data-tab="favorites" id="tabFavorites"></button>
   </nav>
 
@@ -86,6 +85,19 @@
   <div class="mini-progress"><div id="miniProgressFill"></div></div>
 </div>
 
+<div id="folderModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div id="folderModalTitle" class="modal-title"></div>
+      <button id="folderModalClose" class="mini-icon" aria-label="Close">✕</button>
+    </div>
+    <div id="folderModalList" class="modal-list"></div>
+    <div class="modal-new">
+      <input id="newFolderInput" type="text" maxlength="40">
+      <button id="newFolderBtn" class="search-btn"></button>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast" hidden></div>
 <audio id="audio" preload="none"></audio>
 <script src="app.js"></script>
