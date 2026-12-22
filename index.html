@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UlyraBlox — Roblox Music IDs</title>
+<meta name="description" content="Find Roblox music IDs fast. Search songs from the Creator Store, preview them, browse by theme, save favorites, and copy the ID in one tap.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="logo.png" alt="UlyraBlox logo" class="brand-logo">
+    <div class="brand-text">
+      <div class="wordmark">Ulyra<span>Blox</span></div>
+      <div class="tagline" id="tagline">Roblox music IDs, fast.</div>
+    </div>
+  </div>
+  <div class="lang-wrap">
+    <button id="langBtn" class="lang-btn" aria-haspopup="true">EN</button>
+    <div id="langMenu" class="lang-menu" hidden></div>
+  </div>
+</header>
+
+<main>
+  <div class="search-row">
+    <input id="searchInput" type="search" autocomplete="off">
+    <button id="searchBtn" class="search-btn"></button>
+  </div>
+
+  <section class="howto" id="howto"></section>
+
+  <nav class="chips" id="themeChips" aria-label="Themes"></nav>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="browse" id="tabBrowse"></button>
+    <button class="tab" data-tab="top" id="tabTop"></button>
+    <button class="tab" data-tab="favorites" id="tabFavorites"></button>
+  </nav>
+
+  <div class="list-head">
+    <h2 id="listTitle"></h2>
+    <p id="listSub"></p>
+  </div>
+
+  <div id="songList" class="song-list"></div>
+  <div id="emptyState" class="empty" hidden></div>
+  <button id="loadMoreBtn" class="load-more" hidden></button>
+</main>
+
+<div id="player" class="player" hidden>
+  <button id="playerMinBtn" class="player-min" aria-label="Minimize">⌄</button>
+  <div class="player-main">
+    <img id="playerCover" class="player-cover" alt="">
+    <div class="player-info">
+      <div id="playerTitle" class="player-title"></div>
+      <div id="playerArtist" class="player-artist"></div>
+      <div id="playerLocked" class="player-locked" hidden></div>
+    </div>
+    <button id="playerCloseBtn" class="player-close" aria-label="Close">✕</button>
+  </div>
+  <div class="player-seek">
+    <span id="timeNow">0:00</span>
+    <input id="seekBar" type="range" min="0" max="100" value="0">
+    <span id="timeTotal">0:00</span>
+  </div>
+  <div class="player-controls">
+    <button id="shuffleBtn" class="ctl" aria-label="Shuffle">⇄</button>
+    <button id="prevBtn" class="ctl" aria-label="Previous">⏮</button>
+    <button id="playBtn" class="ctl play-main" aria-label="Play/Pause">▶</button>
+    <button id="nextBtn" class="ctl" aria-label="Next">⏭</button>
+    <button id="playerCopyBtn" class="ctl" aria-label="Copy ID">⧉</button>
+  </div>
+</div>
+
+<div id="miniPlayer" class="mini-player" hidden>
+  <img id="miniCover" class="mini-cover" alt="">
+  <div class="mini-info">
+    <div id="miniTitle" class="mini-title"></div>
+    <div id="miniArtist" class="mini-artist"></div>
+  </div>
+  <button id="miniPlayBtn" class="mini-play" aria-label="Play/Pause">▶</button>
+  <button id="miniExpandBtn" class="mini-icon" aria-label="Expand">⌃</button>
+  <button id="miniCloseBtn" class="mini-icon" aria-label="Close">✕</button>
+  <div class="mini-progress"><div id="miniProgressFill"></div></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<audio id="audio" preload="none"></audio>
+<script src="app.js"></script>
+</body>
+</html>
