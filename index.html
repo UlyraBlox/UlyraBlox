@@ -14,7 +14,7 @@
     <img src="logo.png" alt="UlyraBlox logo" class="brand-logo">
     <div class="brand-text">
       <div class="wordmark">Ulyra<span>Blox</span></div>
-      <div class="tagline" id="tagline">Roblox music IDs, fast.</div>
+      <div class="tagline" id="tagline">Every audio from the Roblox Creator Store. Preview it, then copy the ID for your map.</div>
     </div>
   </div>
   <div class="lang-wrap">
@@ -25,6 +25,7 @@
 
 <main>
   <div class="search-row">
+    <span class="search-icon" id="searchIcon"></span>
     <input id="searchInput" type="search" autocomplete="off">
     <button id="searchBtn" class="search-btn"></button>
   </div>
@@ -39,8 +40,11 @@
   </nav>
 
   <div class="list-head">
-    <h2 id="listTitle"></h2>
-    <p id="listSub"></p>
+    <div class="list-head-text">
+      <h2 id="listTitle"></h2>
+      <p id="listSub"></p>
+    </div>
+    <button id="shufflePlayBtn" class="shuffle-play" type="button"></button>
   </div>
 
   <div id="songList" class="song-list"></div>
@@ -49,7 +53,7 @@
 </main>
 
 <div id="player" class="player" hidden>
-  <button id="playerMinBtn" class="player-min" aria-label="Minimize">⌄</button>
+  <button id="playerMinBtn" class="player-min" aria-label="Minimize"></button>
   <div class="player-main">
     <img id="playerCover" class="player-cover" alt="">
     <div class="player-info">
@@ -57,7 +61,7 @@
       <div id="playerArtist" class="player-artist"></div>
       <div id="playerLocked" class="player-locked" hidden></div>
     </div>
-    <button id="playerCloseBtn" class="player-close" aria-label="Close">✕</button>
+    <button id="playerCloseBtn" class="player-close" aria-label="Close"></button>
   </div>
   <div class="player-seek">
     <span id="timeNow">0:00</span>
@@ -65,11 +69,11 @@
     <span id="timeTotal">0:00</span>
   </div>
   <div class="player-controls">
-    <button id="shuffleBtn" class="ctl" aria-label="Shuffle">⇄</button>
-    <button id="prevBtn" class="ctl" aria-label="Previous">⏮</button>
-    <button id="playBtn" class="ctl play-main" aria-label="Play/Pause">▶</button>
-    <button id="nextBtn" class="ctl" aria-label="Next">⏭</button>
-    <button id="playerCopyBtn" class="ctl" aria-label="Copy ID">⧉</button>
+    <button id="shuffleBtn" class="ctl" aria-label="Shuffle"></button>
+    <button id="prevBtn" class="ctl" aria-label="Previous"></button>
+    <button id="playBtn" class="ctl play-main" aria-label="Play/Pause"></button>
+    <button id="nextBtn" class="ctl" aria-label="Next"></button>
+    <button id="playerCopyBtn" class="ctl" aria-label="Copy ID"></button>
   </div>
 </div>
 
@@ -79,9 +83,9 @@
     <div id="miniTitle" class="mini-title"></div>
     <div id="miniArtist" class="mini-artist"></div>
   </div>
-  <button id="miniPlayBtn" class="mini-play" aria-label="Play/Pause">▶</button>
-  <button id="miniExpandBtn" class="mini-icon" aria-label="Expand">⌃</button>
-  <button id="miniCloseBtn" class="mini-icon" aria-label="Close">✕</button>
+  <button id="miniPlayBtn" class="mini-play" aria-label="Play/Pause"></button>
+  <button id="miniExpandBtn" class="mini-icon" aria-label="Expand"></button>
+  <button id="miniCloseBtn" class="mini-icon" aria-label="Close"></button>
   <div class="mini-progress"><div id="miniProgressFill"></div></div>
 </div>
 
@@ -89,7 +93,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <div id="folderModalTitle" class="modal-title"></div>
-      <button id="folderModalClose" class="mini-icon" aria-label="Close">✕</button>
+      <button id="folderModalClose" class="mini-icon" aria-label="Close"></button>
     </div>
     <div id="folderModalList" class="modal-list"></div>
     <div class="modal-new">
@@ -99,7 +103,7 @@
   </div>
 </div>
 <div id="toast" class="toast" hidden></div>
-<audio id="audio" preload="none"></audio>
+<audio id="audio" preload="metadata"></audio>
 <script src="app.js"></script>
 </body>
 </html>

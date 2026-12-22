@@ -1,6 +1,6 @@
 :root{
   --bg:#0a0b0a; --surface:#141613; --surface2:#1c1f1a; --border:#2a2e27;
-  --text:#f4f6f2; --muted:#9aa398; --lime:#a3e635; --lime-dark:#1a2b05;
+  --text:#f4f6f2; --muted:#c3cabd; --lime:#a3e635; --lime-dark:#1a2b05;
   --danger:#f87171; --radius:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -56,10 +56,10 @@ main{max-width:760px;margin:0 auto;padding:16px}
 .song-meta{color:var(--muted);font-size:12px;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
 .rank{color:var(--muted);font-weight:600;font-size:13px;margin-inline-end:2px}
 .song-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.copy-main{background:var(--lime);color:var(--lime-dark);border-color:var(--lime)}
-.id-chip,.vote-chip{color:var(--muted);cursor:default}
+.action.copy-main{background:var(--lime);color:var(--lime-dark);border-color:var(--lime)}
+.id-chip,.vote-chip{color:var(--text);cursor:default}
 .song-dur{color:var(--muted);font-size:12px;margin-inline-start:auto}
-.action{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
+.action{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--text);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .action:active{border-color:var(--lime)}
 .locked-note{margin-top:10px;font-size:12px;color:var(--danger);line-height:1.5}
 .listen-btn{background:var(--lime);color:var(--lime-dark);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;text-decoration:none;display:inline-block;margin-top:8px}
@@ -110,3 +110,78 @@ main{max-width:760px;margin:0 auto;padding:16px}
 .modal-new{display:flex;gap:8px}
 .modal-new input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:12px 16px;color:var(--text);outline:none;min-width:0}
 .modal-new input:focus{border-color:var(--lime)}
+
+.icon{width:16px;height:16px;flex:0 0 auto;vertical-align:-3px}
+.play-bar .icon{width:15px;height:15px}
+.fav-btn{color:var(--text);display:inline-flex;padding:2px}
+.fav-btn .icon{width:20px;height:20px}
+.fav-btn.active{color:var(--lime)}
+.folder-open{display:flex;align-items:center;gap:8px;color:var(--text)}
+.folder-open .icon{color:var(--lime);width:20px;height:20px}
+.modal-folder{display:flex;align-items:center;gap:8px;color:var(--text)}
+.modal-folder .icon{color:var(--lime);width:19px;height:19px}
+.locked-note .icon,.player-locked .icon{color:var(--danger)}
+.ctl{display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+.ctl .icon{width:22px;height:22px}
+.play-main .icon,.mini-play .icon{width:24px;height:24px}
+.mini-play{display:inline-flex;align-items:center;justify-content:center}
+.mini-icon{display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+.mini-icon .icon{width:18px;height:18px}
+.player-min{display:flex;justify-content:center;color:var(--text)}
+.player-min .icon{width:22px;height:22px}
+.player-close{display:inline-flex;color:var(--text)}
+.player-close .icon{width:18px;height:18px}
+.spin{animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.song-dur{color:var(--text)}
+
+/* ---- GUI seperti versi awal (screenshot Aoi) ---- */
+.topbar{position:static;background:transparent;backdrop-filter:none;border-bottom:none;padding:18px 16px 4px;align-items:flex-start;max-width:760px;margin:0 auto}
+.brand{align-items:flex-start;gap:14px;min-width:0}
+.brand-logo{width:54px;height:54px;border-radius:14px}
+.wordmark{font-size:27px;line-height:1.1}
+.tagline{font-size:14px;line-height:1.45;margin-top:4px;max-width:340px;color:var(--muted)}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;background:var(--surface2);padding:11px 16px;font-size:15px}
+.lang-btn .icon{width:19px;height:19px}
+.lang-btn .icon:last-child{width:15px;height:15px;color:var(--muted)}
+.search-row{align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 5px 5px 18px;gap:10px}
+.search-row:focus-within{border-color:var(--lime)}
+.search-icon{display:inline-flex;color:var(--muted);flex:0 0 auto}
+.search-icon .icon{width:21px;height:21px}
+#searchInput{background:transparent;border:none;border-radius:0;padding:11px 0;font-size:16px}
+#searchInput:focus{border:none}
+.search-btn{padding:13px 26px;font-size:16px;flex:0 0 auto}
+.howto{border-radius:20px;padding:16px 18px;font-size:14px;line-height:1.6}
+.chips{gap:9px;padding:18px 2px 8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:11px 17px;font-size:14px}
+.chip .icon{width:16px;height:16px}
+.chip.active{background:var(--text);color:#101210;border-color:var(--text)}
+.tabs{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px;gap:5px;margin-top:12px}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:none;border-radius:999px;padding:12px 6px;font-size:15px;color:var(--muted)}
+.tab .icon{width:18px;height:18px}
+.tab.active{background:var(--text);color:#101210}
+.list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:24px 2px 14px}
+.list-head-text{min-width:0}
+.list-head h2{font-size:27px;line-height:1.2}
+.list-head p{font-size:14px;margin-top:5px;line-height:1.45}
+.shuffle-play{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;background:var(--lime);color:var(--lime-dark);font-weight:800;font-size:15px;border-radius:999px;padding:14px 20px}
+.shuffle-play .icon{width:19px;height:19px}
+.shuffle-play:disabled{opacity:.35;cursor:default}
+.shuffle-play.active{box-shadow:inset 0 0 0 2px var(--lime-dark)}
+.song{gap:14px;border-radius:20px;padding:14px}
+.cover-wrap{flex-basis:92px;width:92px}
+.cover,.cover-fallback{width:92px;height:92px;border-radius:14px 14px 0 0}
+.cover-fallback{font-size:34px;color:#fff;background:linear-gradient(150deg,#4d7c0f,#84cc16 70%,#a3e635)}
+.play-bar{width:92px;border-radius:0 0 14px 14px;padding:8px 0;font-size:14px}
+.song-title{font-size:17px}
+.rank{font-size:14px;margin-inline-end:6px}
+.song-artist-row{display:flex;align-items:baseline;gap:10px;margin-top:3px}
+.song-artist{flex:1;min-width:0;font-size:14px;margin-top:0}
+.song-dur{flex:0 0 auto;font-size:13px;color:var(--muted)}
+.song-actions{margin-top:10px}
+.action{padding:9px 14px;font-size:13px}
+.ctl{position:relative}
+#shuffleBtn.active{color:var(--lime)}
+#shuffleBtn.active::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--lime)}
+@media(min-width:640px){.cover-wrap{flex-basis:104px;width:104px}.cover,.cover-fallback,.play-bar{width:104px}.cover,.cover-fallback{height:104px}}
+@media(max-width:420px){.list-head h2{font-size:24px}.shuffle-play{padding:12px 16px;font-size:14px}.tagline{max-width:230px}}
